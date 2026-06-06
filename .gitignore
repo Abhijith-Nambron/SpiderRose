@@ -1,0 +1,9 @@
+# System files
+.DS_Store
+Thumbs.db
+
+# Project logs/caches
+*.log
+.gemini/
+.idea/
+.vscode/
