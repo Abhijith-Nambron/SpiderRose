@@ -1,0 +1,46 @@
+Spider Rose
+
+  Design a landing page for Spider Rose.
+
+  What it is:
+  Spider Rose is a local-first visual workflow workspace for developers. Users compose small reusable blocks, called spiders/blocks, connect them
+  into webs, and keep everything local and inspectable.
+
+  What it aspires to be:
+  A visual execution grid for agent-powered workflows. It should let developers build workflows from reusable blocks like Input, Website Source, Web
+  Scraper, Extractor, Store/RAG, Scheduler, Formatter, WhatsApp Sender, and Agent.
+
+  Current demo story:
+  The first demo is a tiny web:
+  Web Scraper: Google Careers -> Store: Job Results
+
+  User experience:
+  The user should feel: “I can see how a workflow runs.” The landing should make local workflows, visible blocks, connectors, and inspectable results
+  easy to understand. It should not feel like another code editor or cloud automation platform.
+
+  Landing page priority:
+  Make this the clearest and most important handover. Explain the idea visually: small spiders connected into webs. Show a two-block workflow as the
+  first visual metaphor. Highlight local-first, inspectable, developer-owned, early MVP.
+
+  Design style:
+  Dark developer workbench. Grid/canvas visual language. Dense but calm. Use web/spider/rose language subtly, not cartoonishly. The product should
+  feel technical, local, sharp, and experimental.
+
+  Palette:
+  Use current Spider Rose dark workbench palette:
+  - background: #080808
+  - sidebar/panel: #111111 / #101010
+  - cards: #151515
+  - border: #2a2a2a / #3a3a3a
+  - text: #f5f5f5
+  - muted: #a3a3a3
+  - success: #96e0b7
+  - running/warning: #f5df82
+  - failure: #f0a0a0
+  Optional CLI rose accents:
+  - rose: #d9829b
+  - thorn/vine: #7da08b / #8fab9a
+
+  Do not overclaim:
+  Do not present it as a mature cloud platform, marketplace, hosted workflow automation suite, or full LangGraph runtime. It is an early local visual
+  workflow builder with a demoable two-block web.
