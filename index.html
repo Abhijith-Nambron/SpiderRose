@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spider Rose | Local-First Visual Workflow Workspace for Developers</title>
+    <meta name="description" content="A local-first visual execution grid for agent-powered workflows. Compose spiders, connect them into webs, and keep everything inspectable and local.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&family=Outfit:wght@100..900&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Main Style Sheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="workbench-grid-bg"></div>
+
+    <!-- Header Navigation -->
+    <header class="header">
+        <div class="header-container">
+            <a href="#" class="logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/http://www.w3.org/2000/svg">
+                    <circle cx="12" cy="12" r="3" stroke="#E73936" stroke-width="1.5" />
+                    <!-- Geometric Rose/Spider lines -->
+                    <path d="M12 2V9" stroke="#7da08b" stroke-width="1" stroke-dasharray="1 1" />
+                    <path d="M12 15V22" stroke="#7da08b" stroke-width="1" stroke-dasharray="1 1" />
+                    <path d="M2 12H9" stroke="#7da08b" stroke-width="1" stroke-dasharray="1 1" />
+                    <path d="M15 12H22" stroke="#7da08b" stroke-width="1" stroke-dasharray="1 1" />
+                    <path d="M5 5L10 10" stroke="#7da08b" stroke-width="1" />
+                    <path d="M14 14L19 19" stroke="#7da08b" stroke-width="1" />
+                    <path d="M19 5L14 10" stroke="#7da08b" stroke-width="1" />
+                    <path d="M10 14L5 19" stroke="#7da08b" stroke-width="1" />
+                </svg>
+                <span class="logo-text">Spider<span>Rose</span></span>
+            </a>
+            <nav class="nav-links">
+                <a href="#workbench" class="nav-link">Visual Workbench</a>
+                <a href="#features" class="nav-link">Philosophy</a>
+                <a href="#blocks" class="nav-link">Block Library</a>
+                <a href="https://github.com" target="_blank" class="nav-link"><i class="fab fa-github"></i> GitHub</a>
+            </nav>
+            <div class="header-cta">
+                <a href="#workbench" class="btn btn-secondary btn-sm">Try Simulator</a>
+                <a href="#terminal-install" class="btn btn-primary btn-sm">Install CLI</a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section class="hero-section">
+            <div class="hero-container">
+                <div class="badge-container">
+                    <span class="badge">Early MVP v0.1.0</span>
+                    <span class="badge badge-accent"><i class="fas fa-microchip"></i> Local-First Engine</span>
+                </div>
+                <h1 class="hero-title">
+                    Visual execution grid for <span class="accent-text">agent-powered</span> workflows.
+                </h1>
+                <p class="hero-subtitle">
+                    Compose small, reusable blocks (spiders) into powerful execution networks (webs). Keep everything local, inspectable, and completely under your control.
+                </p>
+                <div class="hero-ctas">
+                    <a href="#workbench" class="btn btn-primary btn-lg">Explore Sandbox <i class="fas fa-play"></i></a>
+                    <a href="#terminal-install" class="btn btn-secondary btn-lg">Copy CLI Command</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Workbench Section -->
+        <section id="workbench" class="workbench-section">
+            <div class="section-header">
+                <h2>The Interactive Sandbox</h2>
+                <p>Drag nodes to arrange your canvas. Click "Run Web" to watch the flow execute and inspect the output in real-time.</p>
+            </div>
+            
+            <div class="workbench-container glass-card">
+                <!-- Workbench Header -->
+                <div class="workbench-header">
+                    <div class="workbench-window-dots">
+                        <span class="dot dot-red"></span>
+                        <span class="dot dot-yellow"></span>
+                        <span class="dot dot-green"></span>
+                    </div>
+                    <div class="workbench-tab">
+                        <i class="fas fa-spider text-rose"></i>
+                        <span class="tab-title">careers_scraper.rose</span>
+                        <span class="tab-badge">local</span>
+                    </div>
+                    <div class="workbench-controls">
+                        <button id="btn-run" class="control-btn run-btn" title="Run Web">
+                            <i class="fas fa-play"></i> Run Web
+                        </button>
+                        <button id="btn-reset" class="control-btn reset-btn" title="Reset Web">
+                            <i class="fas fa-rotate-left"></i> Reset
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Workbench Workspace -->
+                <div class="workbench-body">
+                    <!-- Visual Canvas -->
+                    <div class="canvas-area" id="canvas-area">
+                        <!-- Canvas Dot Grid Background -->
+                        <div class="canvas-grid"></div>
+                        
+                        <!-- SVG Connection Line -->
+                        <svg class="canvas-connections" id="connection-svg">
+                            <defs>
+                                <linearGradient id="gradient-line" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#96e0b7" />
+                                    <stop offset="50%" stop-color="#f5df82" />
+                                    <stop offset="100%" stop-color="#E73936" />
+                                </linearGradient>
+                                <filter id="glow" x="-10%" y="-10%" width="120%" height="120%">
+                                    <feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="#E73936" flood-opacity="0.6"/>
+                                </filter>
+                            </defs>
+                            <!-- Background connecting line -->
+                            <path id="wire-bg" d="" stroke="#3a3a3a" stroke-width="3" fill="none" />
+                            <!-- Active/animated connecting line -->
+                            <path id="wire-fg" class="" d="" stroke="url(#gradient-line)" stroke-width="3" fill="none" />
+                        </svg>
+
+                        <!-- Node 1: Web Scraper -->
+                        <div class="node-card draggable-node active-node" id="node-scraper" style="left: 80px; top: 120px;" data-node-id="scraper">
+                            <div class="node-header">
+                                <div class="node-type">
+                                    <i class="fas fa-circle-nodes text-vine"></i>
+                                    <span>Web Scraper</span>
+                                </div>
+                                <span class="status-indicator status-idle" id="status-scraper">idle</span>
+                            </div>
+                            <div class="node-body">
+                                <div class="node-title">Google Careers</div>
+                                <div class="node-meta">URL: <code>careers.google.com</code></div>
+                                <div class="node-progress-container">
+                                    <div class="node-progress-bar" id="progress-scraper"></div>
+                                </div>
+                            </div>
+                            <!-- Node Ports -->
+                            <div class="port port-out" id="port-scraper-out">
+                                <span class="port-dot"></span>
+                                <span class="port-label">jobs_data</span>
+                            </div>
+                        </div>
+
+                        <!-- Node 2: Database Store -->
+                        <div class="node-card draggable-node" id="node-store" style="left: 480px; top: 180px;" data-node-id="store">
+                            <!-- Node Ports -->
+                            <div class="port port-in" id="port-store-in">
+                                <span class="port-label">in_jobs</span>
+                                <span class="port-dot"></span>
+                            </div>
+                            <div class="node-header">
+                                <div class="node-type">
+                                    <i class="fas fa-database text-rose"></i>
+                                    <span>Store / RAG</span>
+                                </div>
+                                <span class="status-indicator status-idle" id="status-store">idle</span>
+                            </div>
+                            <div class="node-body">
+                                <div class="node-title">Job Results</div>
+                                <div class="node-meta">Format: <code>SQLite (Local)</code></div>
+                                <div class="node-stats" id="store-stats">0 entries stored</div>
+                            </div>
+                        </div>
+
+                        <!-- Tip overlay -->
+                        <div class="canvas-tip">
+                            <i class="fas fa-info-circle"></i> Drag nodes to reorganize layout
+                        </div>
+                    </div>
+
+                    <!-- Inspector Panel (Right Sidebar) -->
+                    <aside class="inspector-sidebar">
+                        <div class="sidebar-header">
+                            <h3><i class="fas fa-circle-info text-muted"></i> Node Inspector</h3>
+                            <span class="badge" id="inspector-node-type">Workspace</span>
+                        </div>
+                        <div class="sidebar-content" id="inspector-content">
+                            <!-- Default Workspace view -->
+                            <div class="inspector-default-view">
+                                <h4 class="node-title" style="margin-block-start: 0; font-size: 1.15rem; color: var(--color-text)">
+                                    careers_scraper.rose
+                                </h4>
+                                <p class="text-muted" style="font-size: 0.85rem; margin-block-end: 1.5rem">
+                                    Select any node in the grid to inspect its real-time configurations, schema mapping, and runtime outputs.
+                                </p>
+                                <div class="inspector-stat-group">
+                                    <div class="inspector-stat-row">
+                                        <span>Total Nodes</span>
+                                        <span class="value font-mono">2</span>
+                                    </div>
+                                    <div class="inspector-stat-row">
+                                        <span>Target Environment</span>
+                                        <span class="value font-mono">localhost</span>
+                                    </div>
+                                    <div class="inspector-stat-row">
+                                        <span>Last Run Status</span>
+                                        <span class="value font-mono text-muted" id="last-run-status">No runs yet</span>
+                                    </div>
+                                    <div class="inspector-stat-row">
+                                        <span>Execution Engine</span>
+                                        <span class="value font-mono">CLI Runtime v0.1</span>
+                                    </div>
+                                </div>
+                                <div class="config-snippet-header" style="margin-block-start: 1.5rem">
+                                    <span>web.yaml</span>
+                                    <i class="fas fa-file-code text-muted"></i>
+                                </div>
+                                <pre class="code-block"><code>name: google-careers-web
+version: 0.1
+spiders:
+  - id: scraper
+    type: web-scraper
+  - id: store
+    type: sqlite-store
+connections:
+  - from: scraper.jobs_data
+    to: store.in_jobs</code></pre>
+                            </div>
+                        </div>
+                    </aside>
+                </div>
+
+                <!-- Workbench Footer (Terminal Console) -->
+                <div class="workbench-console">
+                    <div class="console-header">
+                        <div class="console-tab active-tab">
+                            <i class="fas fa-terminal"></i> Runtime Output
+                        </div>
+                        <div class="console-status-bar">
+                            <span id="console-execution-time"></span>
+                        </div>
+                    </div>
+                    <div class="console-log-area" id="console-logs">
+                        <div class="console-line text-muted">Initialize the simulated workspace. Click "Run Web" above to begin...</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Philosophy / Core Features Section -->
+        <section id="features" class="features-section">
+            <div class="section-header">
+                <h2>Built for Developer Autonomy</h2>
+                <p>Opaque cloud automation dashboards are a pain. Spider Rose is designed to keep your pipeline local, inspectable, and developer-owned.</p>
+            </div>
+            <div class="features-grid">
+                <!-- Card 1 -->
+                <div class="feature-card glass-card">
+                    <div class="feature-icon-wrapper">
+                        <i class="fas fa-home text-rose"></i>
+                    </div>
+                    <h3>Local-First & Fast</h3>
+                    <p>Workflows are declarative YAML/JSON files stored directly on your drive. Run execution steps locally in milliseconds, with zero server latencies or unexpected api bills.</p>
+                </div>
+                <!-- Card 2 -->
+                <div class="feature-card glass-card">
+                    <div class="feature-icon-wrapper">
+                        <i class="fas fa-magnifying-glass text-vine"></i>
+                    </div>
+                    <h3>100% Inspectable</h3>
+                    <p>Every spider (block) is inspectable. Examine intermediate outputs, query variables, execution speeds, and memory payloads at any state of the workflow web.</p>
+                </div>
+                <!-- Card 3 -->
+                <div class="feature-card glass-card">
+                    <div class="feature-icon-wrapper">
+                        <i class="fas fa-code-fork text-rose"></i>
+                    </div>
+                    <h3>Developer-Owned</h3>
+                    <p>No clunky, locked-in cloud platforms. Integrate custom logic directly using local Python scripts, shell tools, or Node functions as custom blocks.</p>
+                </div>
+                <!-- Card 4 -->
+                <div class="feature-card glass-card">
+                    <div class="feature-icon-wrapper">
+                        <i class="fas fa-robot text-vine"></i>
+                    </div>
+                    <h3>Agent-Ready Grid</h3>
+                    <p>Connect blocks designed specifically for LLM tasks: extract structures from raw text, query vector stores/RAG, format templates, and invoke autonomous agents.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Command Line Installation Showcase -->
+        <section id="terminal-install" class="terminal-section">
+            <div class="terminal-container glass-card">
+                <div class="terminal-header">
+                    <div class="window-buttons">
+                        <span class="t-dot t-dot-red"></span>
+                        <span class="t-dot t-dot-yellow"></span>
+                        <span class="t-dot t-dot-green"></span>
+                    </div>
+                    <span class="terminal-title">zsh — local terminal</span>
+                </div>
+                <div class="terminal-body font-mono">
+                    <div class="t-line"><span class="t-prompt">$</span> curl -sSL https://spiderrose.dev/install.sh | sh</div>
+                    <div class="t-line text-vine">Downloading Spider Rose CLI engine v0.1.0...</div>
+                    <div class="t-line text-vine">Unpacking assets for Darwin-x86_64...</div>
+                    <div class="t-line text-vine">Adding spiderrose CLI utility to /usr/local/bin</div>
+                    <div class="t-line text-success">✓ Spider Rose successfully installed!</div>
+                    <div class="t-line"><span class="t-prompt">$</span> spiderrose init my-workflow</div>
+                    <div class="t-line text-muted">Initialized new workspace at ./my-workflow/web.yaml</div>
+                    <div class="t-line"><span class="t-prompt">$</span> spiderrose run --dev</div>
+                    <div class="t-line text-warning">● Local development console hosting at http://localhost:8080</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Blocks Showcase Section -->
+        <section id="blocks" class="blocks-section">
+            <div class="section-header">
+                <h2>The Block Library</h2>
+                <p>Standardized, visual building blocks that do one thing well. Chain them together to form robust pipelines.</p>
+            </div>
+            
+            <div class="blocks-grid">
+                <!-- Block 1 -->
+                <div class="block-showcase-card glass-card">
+                    <div class="block-icon-title">
+                        <i class="fas fa-pen-nib"></i>
+                        <span>Input</span>
+                    </div>
+                    <p class="block-desc">Collect parameters from CLI flags, webhook event triggers, or local environment configurations.</p>
+                    <pre class="block-yaml"><code>type: input
+fields:
+  - query: string
+  - count: int</code></pre>
+                </div>
+
+                <!-- Block 2 -->
+                <div class="block-showcase-card glass-card">
+                    <div class="block-icon-title">
+                        <i class="fas fa-globe"></i>
+                        <span>Website Source</span>
+                    </div>
+                    <p class="block-desc">Define static page URLs, sitemaps, or custom fetch configurations with proxies/cookies.</p>
+                    <pre class="block-yaml"><code>type: web-source
+url: careers.google.com
+headers:
+  User-Agent: bot</code></pre>
+                </div>
+
+                <!-- Block 3 -->
+                <div class="block-showcase-card glass-card">
+                    <div class="block-icon-title">
+                        <i class="fas fa-circle-nodes"></i>
+                        <span>Web Scraper</span>
+                    </div>
+                    <p class="block-desc">Crawl DOM trees, extract elements using selectors, or execute headlessly with custom script controls.</p>
+                    <pre class="block-yaml"><code>type: web-scraper
+engine: puppeteer
+selector: .job-card</code></pre>
+                </div>
+
+                <!-- Block 4 -->
+                <div class="block-showcase-card glass-card">
+                    <div class="block-icon-title">
+                        <i class="fas fa-file-export"></i>
+                        <span>Extractor</span>
+                    </div>
+                    <p class="block-desc">Parse structured information from messy html/text using LLM prompts or regex engines.</p>
+                    <pre class="block-yaml"><code>type: extractor
+engine: gemini-3.5-flash
+schema: JobSchema</code></pre>
+                </div>
+
+                <!-- Block 5 -->
+                <div class="block-showcase-card glass-card">
+                    <div class="block-icon-title">
+                        <i class="fas fa-database"></i>
+                        <span>Store / RAG</span>
+                    </div>
+                    <p class="block-desc">Sync scraped content into a SQLite DB, markdown documents, CSV logs, or local vector search indices.</p>
+                    <pre class="block-yaml"><code>type: store-sqlite
+db_path: ./jobs.db
+table: google_jobs</code></pre>
+                </div>
+
+                <!-- Block 6 -->
+                <div class="block-showcase-card glass-card">
+                    <div class="block-icon-title">
+                        <i class="fas fa-robot"></i>
+                        <span>AI Agent</span>
+                    </div>
+                    <p class="block-desc">Provide your workflow with autonomous LLM loops, feeding them scraper tools and databases.</p>
+                    <pre class="block-yaml"><code>type: agent
+system: You are a recruiter.
+tools: [sqlite-store]</code></pre>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-info">
+                <span class="logo-text">Spider<span>Rose</span></span>
+                <p>Local-first visual workflow builder for the modern developer workspace.</p>
+            </div>
+            <div class="footer-links">
+                <div class="links-group">
+                    <h4>Product</h4>
+                    <a href="#workbench">Visual Workspace</a>
+                    <a href="#blocks">Block Library</a>
+                    <a href="https://github.com" target="_blank">CLI Download</a>
+                </div>
+                <div class="links-group">
+                    <h4>Ecosystem</h4>
+                    <a href="#">Documentation</a>
+                    <a href="#">Custom Spiders</a>
+                    <a href="#">Roadmap</a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Spider Rose Project. Under MIT License. Built for local developer machines.</p>
+            <div class="footer-status-indicator">
+                <span class="status-pulse"></span>
+                <span>Early MVP Release</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Script File -->
+    <script src="script.js"></script>
+</body>
+</html>
