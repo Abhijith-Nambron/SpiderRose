@@ -86,28 +86,43 @@ sqlite> SELECT title, location FROM google_jobs LIMIT 2;
     // ==========================================================================
     // 1. SVG Wire Calculation & Drawing
     // ==========================================================================
+    function getPortCenter(portId) {
+        const port = document.getElementById(portId);
+        const dot = port ? port.querySelector('.port-dot') : null;
+        const target = dot || port;
+
+        if (!target) return null;
+
+        const canvasRect = canvas.getBoundingClientRect();
+        const rect = target.getBoundingClientRect();
+
+        return {
+            x: rect.left - canvasRect.left + rect.width / 2,
+            y: rect.top - canvasRect.top + rect.height / 2
+        };
+    }
+
     function updateConnectionWire() {
         if (!nodeScraper || !nodeStore || !wireBg || !wireFg) return;
 
-        // Get relative positions inside canvas coordinates
-        const canvasRect = canvas.getBoundingClientRect();
-        
-        // Port 1: Scraper output
-        const scraperRect = nodeScraper.getBoundingClientRect();
-        const x1 = (scraperRect.right - canvasRect.left);
-        const y1 = (scraperRect.top - canvasRect.top) + (scraperRect.height / 2);
+        const start = getPortCenter('port-scraper-out');
+        const end = getPortCenter('port-store-in');
 
-        // Port 2: Store input
-        const storeRect = nodeStore.getBoundingClientRect();
-        const x2 = (storeRect.left - canvasRect.left);
-        const y2 = (storeRect.top - canvasRect.top) + (storeRect.height / 2);
+        if (!start || !end) return;
 
-        // Compute cubic Bezier control points for smooth visual flow
-        const controlOffset = Math.max(80, Math.abs(x2 - x1) * 0.4);
-        const cx1 = x1 + controlOffset;
-        const cy1 = y1;
-        const cx2 = x2 - controlOffset;
-        const cy2 = y2;
+        const x1 = start.x;
+        const y1 = start.y;
+        const x2 = end.x;
+        const y2 = end.y;
+        const deltaX = x2 - x1;
+        const deltaY = y2 - y1;
+        const isVerticalFlow = Math.abs(deltaY) > Math.abs(deltaX);
+        const controlOffset = Math.max(56, Math.max(Math.abs(deltaX), Math.abs(deltaY)) * 0.35);
+        const direction = deltaX >= 0 ? 1 : -1;
+        const cx1 = isVerticalFlow ? x1 : x1 + controlOffset * direction;
+        const cy1 = isVerticalFlow ? y1 + controlOffset : y1;
+        const cx2 = isVerticalFlow ? x2 : x2 - controlOffset * direction;
+        const cy2 = isVerticalFlow ? y2 - controlOffset : y2;
 
         const pathData = `M ${x1} ${y1} C ${cx1} ${cy1}, ${cx2} ${cy2}, ${x2} ${y2}`;
 
@@ -116,50 +131,46 @@ sqlite> SELECT title, location FROM google_jobs LIMIT 2;
     }
 
     // Call on load and resize
-    updateConnectionWire();
+    requestAnimationFrame(updateConnectionWire);
     window.addEventListener('resize', updateConnectionWire);
 
     // ==========================================================================
     // 2. Node Drag-and-Drop Implementation
     // ==========================================================================
     const draggableNodes = document.querySelectorAll('.draggable-node');
+    let activePointerId = null;
 
     draggableNodes.forEach(node => {
-        node.addEventListener('mousedown', (e) => {
-            // Select the node visually
-            selectNode(node.getAttribute('data-node-id'));
-            
-            // Start drag
-            activeDragNode = node;
-            const nodeRect = node.getBoundingClientRect();
-            
-            // Calculate pointer offset relative to card top-left corner
-            dragOffset.x = e.clientX - nodeRect.left;
-            dragOffset.y = e.clientY - nodeRect.top;
-            
-            e.stopPropagation();
-        });
-
-        // Touch support
-        node.addEventListener('touchstart', (e) => {
-            selectNode(node.getAttribute('data-node-id'));
-            activeDragNode = node;
-            const touch = e.touches[0];
-            const nodeRect = node.getBoundingClientRect();
-            dragOffset.x = touch.clientX - nodeRect.left;
-            dragOffset.y = touch.clientY - nodeRect.top;
-            e.stopPropagation();
+        node.addEventListener('pointerdown', (e) => {
+            beginNodeDrag(node, e);
         });
     });
 
-    document.addEventListener('mousemove', (e) => {
+    function beginNodeDrag(node, event) {
+        selectNode(node.getAttribute('data-node-id'));
+
+        activeDragNode = node;
+        activePointerId = event.pointerId;
+        const nodeRect = node.getBoundingClientRect();
+
+        dragOffset.x = event.clientX - nodeRect.left;
+        dragOffset.y = event.clientY - nodeRect.top;
+
+        if (node.setPointerCapture) {
+            node.setPointerCapture(event.pointerId);
+        }
+
+        event.preventDefault();
+        event.stopPropagation();
+    }
+
+    function moveActiveNode(clientX, clientY) {
         if (!activeDragNode) return;
 
         const canvasRect = canvas.getBoundingClientRect();
-        
-        // Compute new coordinates inside the canvas container
-        let newX = e.clientX - canvasRect.left - dragOffset.x;
-        let newY = e.clientY - canvasRect.top - dragOffset.y;
+
+        let newX = clientX - canvasRect.left - dragOffset.x;
+        let newY = clientY - canvasRect.top - dragOffset.y;
 
         // Constraint within canvas boundaries
         const maxX = canvasRect.width - activeDragNode.offsetWidth;
@@ -172,36 +183,68 @@ sqlite> SELECT title, location FROM google_jobs LIMIT 2;
         activeDragNode.style.top = `${newY}px`;
 
         updateConnectionWire();
-    });
+    }
 
-    document.addEventListener('mouseup', () => {
-        activeDragNode = null;
-    });
-
-    // Touch support hooks
-    document.addEventListener('touchmove', (e) => {
+    function endNodeDrag(event) {
         if (!activeDragNode) return;
-        const touch = e.touches[0];
-        const canvasRect = canvas.getBoundingClientRect();
 
-        let newX = touch.clientX - canvasRect.left - dragOffset.x;
-        let newY = touch.clientY - canvasRect.top - dragOffset.y;
+        if (event && activeDragNode.releasePointerCapture && activePointerId !== null) {
+            try {
+                activeDragNode.releasePointerCapture(activePointerId);
+            } catch (error) {
+                // Pointer capture can already be released by the browser on touch cancel.
+            }
+        }
 
-        const maxX = canvasRect.width - activeDragNode.offsetWidth;
-        const maxY = canvasRect.height - activeDragNode.offsetHeight;
-
-        newX = Math.max(0, Math.min(newX, maxX));
-        newY = Math.max(0, Math.min(newY, maxY));
-
-        activeDragNode.style.left = `${newX}px`;
-        activeDragNode.style.top = `${newY}px`;
-
-        updateConnectionWire();
-    });
-
-    document.addEventListener('touchend', () => {
         activeDragNode = null;
+        activePointerId = null;
+    }
+
+    document.addEventListener('pointermove', (e) => {
+        if (!activeDragNode || e.pointerId !== activePointerId) return;
+        moveActiveNode(e.clientX, e.clientY);
+        e.preventDefault();
     });
+
+    document.addEventListener('pointerup', endNodeDrag);
+    document.addEventListener('pointercancel', endNodeDrag);
+
+    if (!window.PointerEvent) {
+        draggableNodes.forEach(node => {
+            node.addEventListener('mousedown', (e) => {
+                beginNodeDrag(node, e);
+            });
+
+            node.addEventListener('touchstart', (e) => {
+                const touch = e.touches[0];
+                if (!touch) return;
+                beginNodeDrag(node, {
+                    clientX: touch.clientX,
+                    clientY: touch.clientY,
+                    pointerId: 'touch',
+                    preventDefault: () => e.preventDefault(),
+                    stopPropagation: () => e.stopPropagation()
+                });
+            }, { passive: false });
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (!activeDragNode) return;
+            moveActiveNode(e.clientX, e.clientY);
+        });
+
+        document.addEventListener('mouseup', endNodeDrag);
+
+        document.addEventListener('touchmove', (e) => {
+            if (!activeDragNode) return;
+            const touch = e.touches[0];
+            if (!touch) return;
+            moveActiveNode(touch.clientX, touch.clientY);
+            e.preventDefault();
+        }, { passive: false });
+
+        document.addEventListener('touchend', endNodeDrag);
+    }
 
     // Deselect nodes when clicking canvas background
     canvas.addEventListener('mousedown', (e) => {

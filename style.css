@@ -122,7 +122,7 @@ body::after {
 /* Typography elements */
 h1, h2, h3, h4 {
     font-weight: 700;
-    letter-spacing: -0.02em;
+    letter-spacing: 0;
     line-height: 1.2;
 }
 
@@ -254,7 +254,7 @@ code {
     font-weight: 800;
     font-size: 1.25rem;
     color: var(--color-text);
-    letter-spacing: -0.03em;
+    letter-spacing: 0;
 }
 
 .logo-text span {
@@ -555,6 +555,17 @@ code {
     user-select: none;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
     cursor: move;
+    touch-action: none;
+}
+
+#node-scraper {
+    left: 80px;
+    top: 120px;
+}
+
+#node-store {
+    left: 480px;
+    top: 180px;
 }
 
 .node-card:hover {
@@ -610,6 +621,7 @@ code {
 .node-meta {
     font-size: 0.7rem;
     color: var(--color-muted);
+    overflow-wrap: anywhere;
 }
 
 .node-stats {
@@ -784,6 +796,7 @@ code {
     font-size: 0.75rem;
     line-height: 1.4;
     display: block;
+    min-width: max-content;
 }
 
 /* ==========================================================================
@@ -975,7 +988,7 @@ code {
 
 .blocks-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(350px, 100%), 1fr));
     gap: 24px;
 }
 
@@ -1141,9 +1154,11 @@ code {
     .workbench-body {
         flex-direction: column;
         height: auto;
+        overflow: visible;
     }
     
     .canvas-area {
+        flex: none;
         height: 400px;
     }
     
@@ -1155,7 +1170,8 @@ code {
     }
     
     .workbench-container {
-        height: 750px;
+        height: auto;
+        overflow: hidden;
     }
     
     .workbench-console {
@@ -1173,6 +1189,34 @@ code {
 
 /* Mobile Devices */
 @media (max-width: 768px) {
+    .header-container {
+        padding: 12px 16px;
+        gap: 12px;
+    }
+
+    .header-cta {
+        gap: 8px;
+    }
+
+    .header-cta .btn-secondary {
+        display: none;
+    }
+
+    .btn-sm {
+        min-height: 38px;
+        padding: 7px 12px;
+        white-space: nowrap;
+    }
+
+    .hero-section {
+        padding: 72px 16px 44px 16px;
+    }
+
+    .badge-container {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
     .hero-title {
         font-size: 2.25rem;
     }
@@ -1189,27 +1233,184 @@ code {
     
     .hero-ctas .btn {
         width: 100%;
+        min-height: 46px;
     }
     
+    .workbench-section,
+    .features-section,
+    .terminal-section,
+    .blocks-section {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .section-header {
+        margin-block-end: 2rem;
+    }
+
+    .section-header h2 {
+        font-size: 1.85rem;
+    }
+
+    .section-header p {
+        font-size: 0.95rem;
+    }
+
     .workbench-container {
-        height: 850px;
+        height: auto;
+        border-radius: 8px;
+    }
+
+    .workbench-header {
+        height: auto;
+        min-height: 50px;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 12px;
+    }
+
+    .workbench-tab {
+        order: 3;
+        width: 100%;
+        height: auto;
+        min-width: 0;
+        margin-block-start: 0;
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--color-border);
+        border-radius: 6px;
+        justify-content: center;
+    }
+
+    .tab-title {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .workbench-controls {
+        margin-left: auto;
+        gap: 8px;
+    }
+
+    .control-btn {
+        min-height: 38px;
+        padding: 7px 10px;
     }
     
     .canvas-area {
-        height: 350px;
+        height: 480px;
+        min-height: 480px;
     }
     
-    /* Reposition nodes on small viewports so they don't hide */
+    /* Reposition nodes into a readable vertical mobile web. */
     #node-scraper {
-        left: 20px !important;
-        top: 40px !important;
-        width: 160px;
+        left: 22px;
+        top: 34px;
+        width: calc(100% - 44px);
     }
     
     #node-store {
-        left: 20px !important;
-        top: 200px !important;
-        width: 160px;
+        left: 22px;
+        top: 255px;
+        width: calc(100% - 44px);
+    }
+
+    .node-header {
+        gap: 10px;
+    }
+
+    .node-type,
+    .node-meta,
+    .node-stats {
+        font-size: 0.72rem;
+    }
+
+    .port-out,
+    .port-in {
+        left: 50%;
+        right: auto;
+        top: auto;
+        transform: translateX(-50%);
+        flex-direction: column;
+        gap: 3px;
+        height: auto;
+    }
+
+    .port-out {
+        bottom: -18px;
+    }
+
+    .port-in {
+        top: -18px;
+    }
+
+    .port-label {
+        display: none;
+    }
+
+    .canvas-tip {
+        display: none;
+    }
+
+    .inspector-sidebar {
+        min-height: 0;
+    }
+
+    .sidebar-header,
+    .sidebar-content {
+        padding: 14px;
+    }
+
+    .sidebar-header {
+        gap: 12px;
+    }
+
+    .sidebar-header h3 {
+        min-width: 0;
+        font-size: 0.9rem;
+    }
+
+    .inspector-stat-row {
+        gap: 12px;
+        align-items: flex-start;
+    }
+
+    .inspector-stat-row .value {
+        text-align: right;
+        overflow-wrap: anywhere;
+    }
+
+    .workbench-console {
+        height: 180px;
+    }
+
+    .console-header {
+        height: auto;
+        min-height: 38px;
+        gap: 8px;
+        padding: 0 10px;
+    }
+
+    .console-log-area {
+        padding: 10px 12px;
+        font-size: 0.7rem;
+    }
+
+    .terminal-body,
+    .block-yaml,
+    .code-block {
+        max-width: 100%;
+    }
+
+    .terminal-title {
+        position: static;
+        transform: none;
+        margin-left: 14px;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
     
     .footer-container {
@@ -1224,5 +1425,76 @@ code {
     
     .blocks-grid {
         grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 430px) {
+    .hero-title {
+        font-size: 2rem;
+    }
+
+    .hero-subtitle {
+        line-height: 1.55;
+    }
+
+    .workbench-window-dots {
+        display: none;
+    }
+
+    .workbench-controls {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .control-btn {
+        flex: 1;
+        justify-content: center;
+    }
+
+    .canvas-area {
+        height: 455px;
+        min-height: 455px;
+    }
+
+    #node-scraper,
+    #node-store {
+        left: 18px;
+        width: calc(100% - 36px);
+    }
+
+    #node-store {
+        top: 246px;
+    }
+
+    .footer {
+        margin-block-start: 48px;
+        padding: 44px 16px 24px 16px;
+    }
+
+    .footer-bottom {
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 360px) {
+    .logo-text {
+        font-size: 1.12rem;
+    }
+
+    .hero-title {
+        font-size: 1.85rem;
+    }
+
+    .badge {
+        font-size: 0.68rem;
+    }
+
+    .canvas-area {
+        height: 440px;
+        min-height: 440px;
+    }
+
+    #node-store {
+        top: 238px;
     }
 }
